@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casino Sailings: Asia &amp; Oceania</title>
+<meta name="claude:search" content="A sailings board listing casino instant-certificate cruise offers of 3,000 points or less that depart from ports in Asia, Australia and New Zealand. It shows this month and next month, each split by points tier, with rows coloured green for two-guest fares and yellow for one-guest fares. Visitors can search, tick departure ports, ships and days of the week, pick a from and to sailing month and filter by offer type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, like a port's departure board printed for regulars.
+   IDEA: a sailings board, one panel per month, rows grouped by the points needed.
+   PICTURE: the tables themselves, with a strip of per-tier counts at the top.
+   COLOUR and TYPE: sea teal band, white ground, coral accent; Outfit headings, Inter body.
+   LAYOUT: band with title and month summaries, sticky controls, then month sections. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0b1d22);--ink:light-dark(#10262c,#e6f0f1);--mut:light-dark(#4f6a70,#9db4b8);
+ --band:light-dark(#0e5a6b,#0f3c47);--line:light-dark(#d8e4e6,#24414a);--card:light-dark(#f3f8f9,#11292f);
+ --acc:#ff6b4a;--g:light-dark(#d6f3da,#1d4428);--gl:light-dark(#2f9e44,#5fcf78);
+ --y:light-dark(#fff1a8,#4a4114);--yl:light-dark(#c9a400,#e8c93c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header h1{font-size:clamp(30px,4.4vw,48px)}
+header p{margin:8px 0 0;color:#cfe6ea;max-width:68ch}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:24px}
+.mo{background:rgba(255,255,255,.09);border-radius:12px;padding:16px 18px;text-decoration:none;display:block}
+.mo:hover{background:rgba(255,255,255,.15)}
+.mo b{font:600 20px Outfit,sans-serif;display:block}
+.mo .big{font:600 clamp(28px,4vw,40px)/1 Outfit,sans-serif;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c);border:1px solid var(--l)}
+section.month{border-bottom:1px solid var(--line)}
+.mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.mh h2{font-size:32px}
+.mh a,.th a{font-size:14px;color:var(--mut)}
+.tier{margin-top:28px}
+.th{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+.th h3{font-size:22px}
+.th .pts{white-space:nowrap}
+.meta{font-size:14px;color:var(--mut)}
+.empty{margin:14px 0 0;padding:16px 18px;background:var(--card);border-radius:10px;font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.nw{white-space:nowrap}
+tr.g td{background:var(--g)}tr.g td:first-child{box-shadow:inset 4px 0 var(--gl)}
+tr.y td{background:var(--y)}tr.y td:first-child{box-shadow:inset 4px 0 var(--yl)}
+.dd{position:relative}
+.dd summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);white-space:nowrap}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary::after{content:"";width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.dd[open] summary{border-color:var(--acc)}
+.dd summary:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pan{position:absolute;top:calc(100% + 6px);left:0;z-index:6;width:min(320px,90vw);max-height:min(60vh,420px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:8px}
+.pan label{display:flex;gap:10px;align-items:center;min-height:40px;padding:4px 8px;border-radius:6px;cursor:pointer}
+.pan label:hover{background:var(--card)}
+.pan input{flex:none;width:18px;height:18px;min-height:0;accent-color:var(--band)}
+.pan label i{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
+.pan .acts{display:flex;gap:8px;padding:4px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+button{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.dates{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dates select{flex:none;width:auto}
+.dates span{color:var(--mut);font-size:14px}
+#reset{min-height:44px}
+.ctl .row2{margin-top:8px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:600px){.ctl{position:relative}.dd{position:static}.pan{left:max(5vw,16px);right:max(5vw,16px);width:auto;top:auto;margin-top:6px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack tr.g{background:var(--g);box-shadow:inset 4px 0 var(--gl)}.stack tr.y{background:var(--y);box-shadow:inset 4px 0 var(--yl)}
+ .stack tr td{background:none!important;box-shadow:none!important}
+ .stack td{display:flow-root;border:0;padding:3px 8px;padding-inline-start:calc(8em + 8px);text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>Casino sailings from Asia, Australia &amp; NZ</h1>
+ <p>Instant-certificate offers needing 3,000 points or less, for this month and next. <span id="gen"></span></p>
+ <div class="sum" id="sum"></div>
+</div></header>
+<div class="ctl"><div class="wrap">
+ <input id="q" type="search" placeholder="Search ship, port or itinerary" aria-label="Search ship, port or itinerary">
+ <details class="dd" id="pd"><summary id="ps">All ports</summary><div class="pan" id="pp"></div></details>
+ <details class="dd" id="sd"><summary id="ss">All ships</summary><div class="pan" id="sp"></div></details>
+ <details class="dd" id="wdd"><summary id="ws">All days</summary><div class="pan" id="wp"></div></details>
+ <select id="ft" aria-label="Offer type">
+  <option value="">All offer types</option><option value="g">Cruise fare for 2 guests</option>
+  <option value="y">Cruise fare for 1 guest</option><option value="o">Other offer types</option>
+ </select>
+</div><div class="wrap row2">
+ <div class="dates"><span>Sailing from</span><select id="m1" aria-label="Sailing from month"></select><select id="y1" aria-label="Sailing from year"></select><span>to</span><select id="m2" aria-label="Sailing to month"></select><select id="y2" aria-label="Sailing to year"></select></div>
+ <button id="reset" type="button">Reset filters</button>
+ <div class="key"><span style="--c:var(--g);--l:var(--gl)">2 guests</span><span style="--c:var(--y);--l:var(--yl)">1 guest</span></div>
+</div></div>
+<main id="main"></main>
+<footer class="band"><div class="wrap">Data read from the published offer PDFs. Ports kept: anywhere in Asia, Australia or New Zealand. Always confirm a sailing against the PDF before booking.</div></footer>
+<script>
+{
+const D=/*__DATA__*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kind=t=>{t=t.toLowerCase();return /2 guests/.test(t)?'g':/1 guest/.test(t)?'y':'o'};
+const fmt=n=>Number(n).toLocaleString('en-US');
+const NW=new Set([0,3,7,8]);
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MO={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+const iso=d=>{const m=/^(\w+) (\d+), (\d{4})$/.exec(d||'');return m?`${m[3]}-${String(MO[m[1].toLowerCase()]).padStart(2,'0')}-${m[2].padStart(2,'0')}`:''};
+D.months.forEach(m=>{m.tiers.sort((a,b)=>a.points-b.points);m.tiers.forEach(t=>t.rows.forEach(r=>{r.d=iso(r[3]);r.wd=r.d?WD[new Date(+r.d.slice(0,4),+r.d.slice(5,7)-1,+r.d.slice(8)).getDay()]:''}))});
+const all=D.months.flatMap(m=>m.tiers.flatMap(t=>t.rows));
+const count=i=>{const c=new Map();all.forEach(r=>c.set(r[i],(c.get(r[i])||0)+1));return [...c].sort(i==='wd'?(a,b)=>WD.indexOf(a[0])-WD.indexOf(b[0]):(a,b)=>a[0].localeCompare(b[0]))};
+const sel={2:new Set(),1:new Set(),wd:new Set()};
+function pane(id,col,sumId,word){
+ const el=document.getElementById(id),sum=document.getElementById(sumId);
+ el.innerHTML=`<div class="acts"><button type="button" data-a="all">Select all</button><button type="button" data-a="none">Clear</button></div>`
+  +count(col).map(([v,n])=>`<label><input type="checkbox" value="${esc(v)}">${esc(v)}<i data-v="${esc(v)}">${n}</i></label>`).join('');
+ const boxes=[...el.querySelectorAll('input')];
+ const sync=()=>{sel[col]=new Set(boxes.filter(b=>b.checked).map(b=>b.value));
+  sum.textContent=!sel[col].size||sel[col].size===boxes.length?'All '+word+'s':sel[col].size===1?[...sel[col]][0]:sel[col].size+' '+word+'s';render()};
+ el.addEventListener('change',sync);
+ el.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;boxes.forEach(b=>b.checked=a==='all');sync()});
+ return ()=>{boxes.forEach(b=>b.checked=false);sel[col]=new Set();sum.textContent='All '+word+'s'};
+}
+const $=id=>document.getElementById(id),m1=$('m1'),y1=$('y1'),m2=$('m2'),y2=$('y2'),DS=[m1,y1,m2,y2];
+const ds=all.map(r=>r.d).filter(Boolean).sort();
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const yrs=[...new Set(ds.map(d=>d.slice(0,4)))];
+for(const m of [m1,m2])m.innerHTML='<option value="">Month</option>'+MN.map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}">${n}</option>`).join('');
+for(const y of [y1,y2])y.innerHTML='<option value="">Year</option>'+yrs.map(y=>`<option>${y}</option>`).join('');
+// A year alone means the whole year; a month needs a year to count.
+const ymv=(m,y,dflt)=>y.value?y.value+'-'+(m.value||dflt):'';
+const q=document.getElementById('q'),ft=document.getElementById('ft'),main=document.getElementById('main');
+document.getElementById('gen').textContent='Last read '+D.generated+'.';
+const mid=m=>'m'+m.name.toLowerCase();
+document.getElementById('sum').innerHTML=D.months.map(m=>{
+ const n=m.tiers.reduce((a,t)=>a+t.rows.length,0);
+ return `<a class="mo" href="#${mid(m)}"><b>${esc(m.label)}</b>`+(m.available
+  ?`<div class="big">${fmt(n)} sailings</div><div class="chips">${m.tiers.map(t=>`<span class="chip">${fmt(t.points)} pts: ${t.rows.length}</span>`).join('')}</div>`
+  :`<div class="big">No results</div><div class="chips"><span class="chip">${esc(m.name)}.pdf not published yet</span></div>`)+'</a>'}).join('');
+function render(){
+ const s=q.value.trim().toLowerCase(),f=ft.value;
+ const a=ymv(m1,y1,'01'),b=ymv(m2,y2,'12'),P=sel[2],S=sel[1],W=sel.wd;
+ // skip = column whose own filter is ignored, so each dropdown counts what ticking it would show
+ const okx=(r,skip)=>(!f||kind(r[6])===f)&&(skip===2||!P.size||P.has(r[2]))&&(skip===1||!S.size||S.has(r[1]))&&(skip==='wd'||!W.size||W.has(r.wd))&&(!a||r.d.slice(0,7)>=a)&&(!b||r.d.slice(0,7)<=b)&&(!s||[r[1],r[2],r[4],r[5]].join(' ').toLowerCase().includes(s));
+ const ok=r=>okx(r,0);
+ for(const [col,id] of [[2,'pp'],[1,'sp'],['wd','wp']]){const c=new Map();all.forEach(r=>{if(okx(r,col))c.set(r[col],(c.get(r[col])||0)+1)});
+  document.querySelectorAll('#'+id+' i[data-v]').forEach(i=>{const n=c.get(i.dataset.v)||0;i.textContent=n;i.parentElement.style.opacity=n?1:.5})}
+ main.innerHTML=D.months.map(m=>{
+  let body;
+  if(!m.available) body=`<p class="empty">No results</p><p class="meta">${esc(m.name)}.pdf hasn't been published yet. It usually appears at the end of the month before.</p>`;
+  else if(!m.tiers.length) body=`<p class="empty">No results</p><p class="meta">No offer codes at 3,000 points or less in this month's PDF.</p>`;
+  else body=m.tiers.map(t=>{
+   const rows=t.rows.filter(ok);
+   const head=`<div class="th"><h3 class="pts">${fmt(t.points)} points</h3><span class="meta">${esc(t.code)} · ${rows.length===t.rows.length?'':rows.length+' shown of '}${t.rows.length} from Asia/Oceania (of ${t.total} sailings) · <a href="${esc(t.url)}">PDF</a></span></div>`
+    +(t.note?`<div class="meta">${esc(t.note)}</div>`:'');
+   if(!rows.length) return `<div class="tier">${head}<p class="empty">No results</p></div>`;
+   return `<div class="tier">${head}<div class="scroll"><table class="stack"><thead><tr>${D.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`
+    +rows.map(r=>{const k=kind(r[6]);return `<tr${k==='o'?'':` class="${k}"`}>${r.map((c,i)=>`<td${NW.has(i)?' class="nw"':''}>${esc(c)}${i===3&&r.wd?' ('+r.wd+')':''}</td>`).join('')}</tr>`}).join('')
+    +'</tbody></table></div></div>'}).join('');
+  return `<section class="month band" id="${mid(m)}"><div class="wrap"><div class="mh"><h2>${esc(m.label)}</h2><a href="${esc(m.url)}">${esc(m.name)}.pdf</a></div>${body}</div></section>`}).join('');
+}
+const rp=pane('pp',2,'ps','port'),rs=pane('sp',1,'ss','ship'),rw=pane('wp','wd','ws','day');
+q.addEventListener('input',render);ft.addEventListener('change',render);
+DS.forEach(d=>d.addEventListener('change',render));
+document.getElementById('reset').addEventListener('click',()=>{q.value='';ft.value='';DS.forEach(d=>d.value='');rp();rs();rw();render()});
+document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.dd[open]'))if(!d.contains(e.target))d.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of document.querySelectorAll('.dd[open]'))d.open=false});
+render();
+}
+</script>
+</body>
+</html>
