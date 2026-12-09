@@ -2,7 +2,7 @@ name: Build and deploy sailings page
 
 on:
   schedule:
-    - cron: "0 0 * * *"   # daily 00:00 UTC = 8 AM Singapore
+    - cron: "0 0 * * 0,3"   # daily 00:00 UTC = 8 AM Singapore
   workflow_dispatch:
   push:
     branches: [main, claude/project-thread-lzkart]
